@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐾 Vet Patient Records</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0d1b2a; --card:#152c42; --card2:#1a3550; --sidebar:#112031;
+  --teal:#00c9a7; --teal2:#00a087; --blue:#0ea5e9;
+  --text:#e2f0fb; --text2:#7bacc4; --text3:#3d6a8a;
+  --border:rgba(255,255,255,0.07); --radius:12px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--card2);border-radius:2px;}
+
+/* ── SETUP / LOGIN SCREENS ── */
+.fullscreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(–bg);z-index:1000;padding:20px;}
+.box{background:var(–sidebar);border:1px solid var(–border);border-radius:18px;padding:36px;width:100%;max-width:480px;}
+.box h2{font-size:22px;font-weight:800;margin-bottom:6px;}
+.box p{font-size:13px;color:var(–text2);margin-bottom:24px;line-height:1.6;}
+.logo-ico{width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,var(–teal),#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 18px;}
+.step-box{background:var(–card);border:1px solid var(–border);border-radius:10px;padding:14px 16px;margin-bottom:12px;}
+.step-box .step-num{width:22px;height:22px;border-radius:50%;background:rgba(0,201,167,.2);color:var(–teal);font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0;}
+.step-row{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(–text2);line-height:1.6;}
+code{background:rgba(0,201,167,.12);color:var(–teal);padding:1px 6px;border-radius:4px;font-size:11px;}
+
+/* ── FORMS ── */
+.form-g{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.form-g label{font-size:11px;font-weight:700;color:var(–text2);letter-spacing:.4px;text-transform:uppercase;}
+.form-g input,.form-g select,.form-g textarea{background:var(–card2);border:1px solid var(–border);border-radius:9px;padding:10px 13px;color:var(–text);font-size:13px;font-family:inherit;outline:none;transition:border .2s;}
+.form-g input:focus,.form-g select:focus,.form-g textarea:focus{border-color:var(–teal);}
+.form-g select option{background:var(–card2);}
+.form-g textarea{resize:vertical;min-height:70px;}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+
+/* ── BUTTONS ── */
+.btn{padding:9px 18px;border-radius:9px;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit;display:inline-flex;align-items:center;gap:7px;transition:all .2s;}
+.btn-teal{background:linear-gradient(135deg,var(–teal),#0ea5e9);color:#fff;}
+.btn-teal:hover{opacity:.9;transform:translateY(-1px);}
+.btn-ghost{background:transparent;border:1px solid var(–border);color:var(–text2);}
+.btn-ghost:hover{background:var(–card2);color:var(–text);}
+.btn-red{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:#f87171;}
+.btn-red:hover{background:rgba(239,68,68,.22);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-full{width:100%;justify-content:center;padding:12px;}
+.icon-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(–border);background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(–text2);font-size:12px;transition:all .2s;}
+.icon-btn:hover{background:var(–card2);color:var(–text);}
+.icon-btn.del:hover{background:rgba(239,68,68,.15);color:#f87171;border-color:rgba(239,68,68,.3);}
+
+/* ── TOPBAR ── */
+#appMain{display:none;flex-direction:column;min-height:100vh;}
+.topbar{background:var(–sidebar);border-bottom:1px solid var(–border);height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:200;gap:12px;}
+.topbar-brand{display:flex;align-items:center;gap:10px;}
+.topbar-brand .ico{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(–teal),#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.topbar-brand h1{font-size:17px;font-weight:800;}
+.topbar-brand p{font-size:11px;color:var(–text2);}
+.tb-right{display:flex;align-items:center;gap:8px;}
+.srch{display:flex;align-items:center;gap:8px;background:var(–card);border:1px solid var(–border);border-radius:9px;padding:8px 13px;width:240px;}
+.srch input{background:none;border:none;outline:none;color:var(–text);font-size:12px;font-family:inherit;width:100%;}
+.srch input::placeholder{color:var(–text3);}
+.srch i{color:var(–text3);font-size:12px;}
+.tb-btn{width:36px;height:36px;border-radius:9px;background:var(–card);border:1px solid var(–border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(–text2);font-size:13px;transition:all .2s;position:relative;}
+.tb-btn:hover{background:var(–card2);color:var(–text);}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:#ef4444;border-radius:50%;border:2px solid var(–sidebar);}
+
+/* ── CONTENT ── */
+.content{padding:22px;flex:1;}
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.sel{background:var(–card);border:1px solid var(–border);border-radius:9px;padding:8px 13px;color:var(–text);font-size:12px;font-family:inherit;outline:none;cursor:pointer;}
+
+/* ── PATIENT GRID ── */
+.pet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.pet-card{background:var(–card);border:1px solid var(–border);border-radius:var(–radius);overflow:hidden;cursor:pointer;transition:all .2s;}
+.pet-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.3);border-color:rgba(0,201,167,.25);}
+.pet-card.alert{border-color:rgba(239,68,68,.35);}
+.pc-top{padding:16px 18px;background:linear-gradient(135deg,var(–card2),var(–card));display:flex;gap:12px;align-items:flex-start;}
+.pc-emo{width:52px;height:52px;border-radius:12px;background:var(–bg);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;position:relative;}
+.bell-dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;border:2px solid var(–card);animation:pulse 1.5s infinite;}
+.pc-info .pname{font-size:15px;font-weight:800;}
+.pc-info .psp{font-size:11px;color:var(–teal);font-weight:600;margin-top:2px;}
+.pc-info .pow{font-size:11px;color:var(–text2);margin-top:2px;}
+.pc-info .preg{font-size:10px;color:var(–text3);margin-top:2px;}
+.pc-visit{padding:0 18px 10px;}
+.nv-badge{font-size:11px;font-weight:700;padding:5px 10px;border-radius:7px;}
+.nv-past{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.25);}
+.nv-today{background:rgba(239,68,68,.2);color:#f87171;border:1px solid rgba(239,68,68,.4);animation:pulse 1.5s infinite;}
+.nv-soon{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.3);}
+.nv-ok{background:rgba(0,201,167,.08);color:var(–teal);border:1px solid rgba(0,201,167,.15);}
+.pc-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:12px 18px;}
+.pm-item .pl{font-size:9px;color:var(–text3);text-transform:uppercase;letter-spacing:.6px;font-weight:700;}
+.pm-item .pv{font-size:12px;font-weight:600;margin-top:2px;}
+.pc-foot{padding:10px 18px;border-top:1px solid var(–border);display:flex;gap:7px;}
+.pc-btn{flex:1;padding:7px;border-radius:8px;border:1px solid var(–border);background:var(–card2);color:var(–text2);font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;}
+.pc-btn:hover{background:var(–bg);color:var(–text);}
+.pc-btn.tl{border-color:rgba(0,201,167,.3);color:var(–teal);background:rgba(0,201,167,.08);}
+.pc-btn.rd{border-color:rgba(239,68,68,.3);color:#f87171;background:rgba(239,68,68,.07);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* ── MEDICAL HISTORY PANEL ── */
+#medPanel{display:none;position:fixed;inset:0;z-index:400;background:rgba(7,14,26,.7);backdrop-filter:blur(4px);}
+.med-inner{position:absolute;right:0;top:0;bottom:0;width:min(900px,100%);background:var(–sidebar);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.5);animation:slideIn .25s ease;}
+@keyframes slideIn{from{transform:translateX(60px);opacity:0}to{transform:translateX(0);opacity:1}}
+.med-header{padding:20px 24px 0;flex-shrink:0;}
+.med-top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.med-pet-info{display:flex;align-items:center;gap:12px;}
+.med-pet-emo{font-size:30px;background:var(–card);border-radius:12px;width:50px;height:50px;display:flex;align-items:center;justify-content:center;}
+.med-pet-name{font-size:17px;font-weight:800;color:#f1f5f9;}
+.med-pet-sub{font-size:12px;color:var(–text2);margin-top:2px;}
+.med-actions{display:flex;gap:8px;align-items:center;}
+.med-tab-bar{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;padding-bottom:0;}
+.mht{padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;color:var(–text2);border:1px solid transparent;border-bottom:none;transition:all .18s;flex-shrink:0;}
+.mht.on{background:var(–bg);color:var(–teal);border-color:var(–border);}
+.mht:hover:not(.on){color:#f1f5f9;background:rgba(255,255,255,.04);}
+.med-divider{height:1px;background:var(–border);margin-top:0;}
+.med-body{flex:1;overflow-y:auto;padding:20px 24px;}
+.med-tab-content{display:none;}
+.med-tab-content.on{display:block;}
+
+/* ── TREATMENT CARDS ── */
+.tx-card{background:var(–card);border:1px solid var(–border);border-radius:14px;padding:16px 18px;margin-bottom:12px;position:relative;}
+.tx-card::before{content:’’;position:absolute;left:-1px;top:18px;bottom:18px;width:3px;border-radius:0 2px 2px 0;background:var(–teal);}
+.tx-date-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,201,167,.1);border:1px solid rgba(0,201,167,.2);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;color:var(–teal);margin-bottom:8px;}
+.tx-diag{font-size:14px;font-weight:800;color:#f1f5f9;margin-bottom:10px;line-height:1.4;}
+.tx-sec-lbl{font-size:9px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;}
+.tx-pill{display:inline-flex;align-items:center;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;margin:2px;}
+.tx-inj{background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.25);color:#a5b4fc;}
+.tx-med{background:rgba(0,201,167,.1);border:1px solid rgba(0,201,167,.2);color:var(–teal);}
+.tx-followup{display:flex;align-items:center;gap:8px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);border-radius:8px;padding:8px 12px;margin-top:10px;}
+.tx-note{font-size:12px;color:var(–text2);border-top:1px solid var(–border);padding-top:9px;margin-top:9px;font-style:italic;}
+.med-empty{text-align:center;padding:48px 20px;color:var(–text3);}
+.med-empty .ei{font-size:38px;margin-bottom:10px;}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{text-align:left;padding:10px 13px;font-size:10px;color:var(–text2);font-weight:700;letter-spacing:.6px;text-transform:uppercase;background:var(–card2);border-bottom:1px solid var(–border);}
+.tbl td{padding:11px 13px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.04);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:rgba(255,255,255,.02);}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.b-done{background:rgba(0,201,167,.15);color:var(–teal);}
+.b-pending{background:rgba(245,158,11,.15);color:#fbbf24;}
+.b-critical{background:rgba(239,68,68,.15);color:#f87171;}
+.b-confirmed{background:rgba(14,165,233,.15);color:#38bdf8;}
+.b-normal{background:rgba(0,201,167,.15);color:var(–teal);}
+.b-abnormal{background:rgba(239,68,68,.15);color:#f87171;}
+
+/* ── MODAL ── */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:600;display:none;align-items:center;justify-content:center;padding:16px;}
+.modal-ov.open{display:flex;}
+.modal{background:var(–card);border:1px solid var(–border);border-radius:16px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;animation:slideUp .25s ease;}
+.modal.wide{max-width:620px;}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.m-hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;border-bottom:1px solid var(–border);}
+.m-hdr h3{font-size:15px;font-weight:800;}
+.m-close{width:30px;height:30px;border-radius:7px;border:1px solid var(–border);background:transparent;color:var(–text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;}
+.m-close:hover{background:rgba(239,68,68,.15);color:#f87171;}
+.m-body{padding:18px 22px;}
+.m-foot{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(–border);}
+
+/* ── DYNAMIC ROWS ── */
+.dyn-row{display:grid;gap:6px;align-items:center;margin-bottom:7px;}
+.dyn-row input,.dyn-row select{background:var(–card2);border:1px solid var(–border);border-radius:8px;padding:8px 10px;color:var(–text);font-size:12px;font-family:inherit;outline:none;}
+.dyn-row input:focus,.dyn-row select:focus{border-color:var(–teal);}
+.dyn-del{width:26px;height:26px;border-radius:6px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:#f87171;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dyn-del:hover{background:rgba(239,68,68,.25);}
+.sub-box{background:var(–card2);border:1px solid var(–border);border-radius:10px;padding:12px 14px;margin-bottom:10px;}
+.sub-lbl{font-size:10px;font-weight:800;color:var(–text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:9px;}
+
+/* ── NOTIFICATION PANEL ── */
+#notifPanel{display:none;position:absolute;top:62px;right:12px;width:320px;background:var(–card);border:1px solid var(–border);border-radius:12px;z-index:300;box-shadow:0 12px 40px rgba(0,0,0,.4);overflow:hidden;}
+.notif-hdr{padding:12px 16px 10px;border-bottom:1px solid var(–border);display:flex;justify-content:space-between;align-items:center;}
+#notifList{max-height:280px;overflow-y:auto;}
+.notif-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:background .15s;}
+.notif-item:hover{background:rgba(255,255,255,.04);}
+
+/* ── LOADING ── */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(0,201,167,.3);border-top-color:var(–teal);border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(–teal);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:700;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:9px;max-width:360px;}
+.toast.show{transform:none;opacity:1;}
+.toast.err{background:#ef4444;}
+.toast.warn{background:#f59e0b;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+.fr2,.fr3{grid-template-columns:1fr!important;}
+.srch{display:none;}
+.pet-grid{grid-template-columns:1fr;}
+.med-inner{width:100%;}
+.modal{max-width:100%;max-height:96vh;border-radius:16px 16px 0 0;}
+.modal-ov{align-items:flex-end;padding:0;}
+}
+
+/* ── SYNC STATUS ── */
+.sync-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;display:flex;align-items:center;gap:5px;}
+.sync-ok{background:rgba(0,201,167,.12);color:var(–teal);}
+.sync-saving{background:rgba(245,158,11,.12);color:#fbbf24;}
+.sync-err{background:rgba(239,68,68,.12);color:#f87171;}
+
+/* ── SETUP COLLAPSIBLE ── */
+.collapse-btn{background:none;border:none;color:var(–teal);cursor:pointer;font-size:12px;font-family:inherit;font-weight:600;padding:4px 0;display:flex;align-items:center;gap:4px;margin-bottom:6px;}
+</style>
+
+</head>
+<body>
+
+<!-- ══ SETUP SCREEN ══ -->
+
+<div class="fullscreen" id="setupScreen">
+  <div class="box" style="max-width:560px;max-height:92vh;overflow-y:auto;">
+    <div class="logo-ico">🐾</div>
+    <h2 style="text-align:center">Vet Patient Records</h2>
+    <p style="text-align:center">Google Sheets နဲ့ connect လုပ်ဖို့ တစ်ခါသာ setup လုပ်ရပါမယ်</p>
+
+```
+<button class="collapse-btn" onclick="toggleGuide()">
+  <i class="fas fa-chevron-down" id="guideArrow"></i> Setup Guide (ဖတ်ပါ — ပထမဆုံး အကြိမ်)
+</button>
+<div id="guideBox" style="display:none">
+  <div class="step-box">
+    <div class="step-row"><span class="step-num">1</span><span><b>Google Cloud Console</b> → <a href="https://console.cloud.google.com" target="_blank" style="color:var(--teal)">console.cloud.google.com</a> သွားပြီး New Project တစ်ခုဆောက်ပါ</span></div>
+  </div>
+  <div class="step-box">
+    <div class="step-row"><span class="step-num">2</span><span><b>APIs & Services</b> → <b>Enable APIs</b> → <code>Google Sheets API</code> ကို enable လုပ်ပါ</span></div>
+  </div>
+  <div class="step-box">
+    <div class="step-row"><span class="step-num">3</span><span><b>APIs & Services</b> → <b>Credentials</b> → <b>+ Create Credentials</b> → <b>OAuth client ID</b> → <b>Web application</b> ရွေးပါ</span></div>
+  </div>
+  <div class="step-box">
+    <div class="step-row"><span class="step-num">4</span><span><b>Authorized JavaScript origins</b> မှာ သင့် URL ထည့်ပါ (local ဆိုရင် <code>http://localhost:8080</code>)</span></div>
+  </div>
+  <div class="step-box">
+    <div class="step-row"><span class="step-num">5</span><span>Google Sheets တစ်ခု create လုပ်ပြီး URL ကနေ <b>Spreadsheet ID</b> ကူးပါ<br><small style="color:var(--text3)">docs.google.com/spreadsheets/d/<b>THIS_IS_THE_ID</b>/edit</small></span></div>
+  </div>
+  <div class="step-box">
+    <div class="step-row"><span class="step-num">6</span><span>ဒီ HTML ကို local server နဲ့ run ပါ: terminal မှာ <code>python -m http.server 8080</code> → <code>http://localhost:8080</code></span></div>
+  </div>
+</div>
+
+<div class="form-g">
+  <label>Google OAuth Client ID *</label>
+  <input id="cfgClientId" placeholder="xxxx.apps.googleusercontent.com" value=""/>
+</div>
+<div class="form-g">
+  <label>Google Spreadsheet ID *</label>
+  <input id="cfgSheetId" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms" value=""/>
+</div>
+<button class="btn btn-teal btn-full" onclick="saveConfig()">
+  <i class="fas fa-save"></i> Save & Continue
+</button>
+<p style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px">Config ကို browser localStorage မှာ သိမ်းပါမယ်</p>
+```
+
+  </div>
+</div>
+
+<!-- ══ LOGIN SCREEN ══ -->
+
+<div class="fullscreen" id="loginScreen" style="display:none">
+  <div class="box" style="text-align:center;max-width:380px;">
+    <div class="logo-ico">🐾</div>
+    <h2>Vet Patient Records</h2>
+    <p>Google Sheets နဲ့ sync လုပ်ဖို့ Google account ဖြင့် sign in လုပ်ပါ</p>
+    <div id="loginMsg" style="font-size:12px;color:var(--text2);margin-bottom:16px;min-height:18px"></div>
+    <button class="btn btn-teal btn-full" id="signInBtn" onclick="signIn()">
+      <i class="fab fa-google"></i> Sign in with Google
+    </button>
+    <button class="btn btn-ghost btn-sm" style="margin-top:10px;width:100%;justify-content:center" onclick="resetConfig()">
+      ← Change Config
+    </button>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+
+<div id="appMain">
+
+  <!-- Topbar -->
+
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="ico">🐾</div>
+      <div>
+        <h1>Patient Records</h1>
+        <p id="topbarSub">Loading...</p>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="srch">
+        <i class="fas fa-search"></i>
+        <input id="searchInput" placeholder="Search name, owner..." oninput="filterPets()">
+      </div>
+      <div id="syncStatus" class="sync-badge sync-ok" style="white-space:nowrap">
+        <span>✓ Synced</span>
+      </div>
+      <div class="tb-btn" onclick="refreshAll()" title="Refresh">
+        <i class="fas fa-sync-alt" id="refreshIcon"></i>
+      </div>
+      <div class="tb-btn" onclick="toggleNotif()" title="Reminders" style="position:relative">
+        <i class="fas fa-bell"></i>
+        <div class="notif-dot" id="notifDot" style="display:none"></div>
+      </div>
+      <div class="tb-btn" onclick="signOut()" title="Sign Out" style="color:#f87171">
+        <i class="fas fa-sign-out-alt"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Panel -->
+
+  <div id="notifPanel" style="position:fixed;top:62px;right:12px;">
+    <div class="notif-hdr">
+      <span style="font-size:13px;font-weight:800">🔔 Reminders</span>
+      <span style="font-size:11px;color:var(--text3);cursor:pointer" onclick="toggleNotif()">Close ✕</span>
+    </div>
+    <div id="notifList"></div>
+  </div>
+
+  <!-- Content -->
+
+  <div class="content">
+    <div class="toolbar">
+      <div class="srch" style="flex:1;max-width:320px">
+        <i class="fas fa-search"></i>
+        <input id="searchInputMob" placeholder="Search..." oninput="filterPets()">
+      </div>
+      <select class="sel" id="speciesFilter" onchange="filterPets()">
+        <option value="">All Species</option>
+        <option>Dog</option><option>Cat</option>
+        <option>Bird</option><option>Rabbit</option><option>Other</option>
+      </select>
+      <button class="btn btn-teal" onclick="openAddPatient()">
+        <i class="fas fa-plus"></i> New Patient
+      </button>
+    </div>
+    <div id="petGrid" class="pet-grid"></div>
+  </div>
+
+</div><!-- /appMain -->
+
+<!-- ══ MEDICAL HISTORY PANEL ══ -->
+
+<div id="medPanel" onclick="if(event.target===this)closeMedPanel()">
+  <div class="med-inner">
+    <div class="med-header">
+      <div class="med-top-row">
+        <div class="med-pet-info">
+          <div class="med-pet-emo" id="medPanelEmoji">🐾</div>
+          <div>
+            <div class="med-pet-name" id="medPanelName">—</div>
+            <div class="med-pet-sub" id="medPanelSub">—</div>
+          </div>
+        </div>
+        <div class="med-actions">
+          <button class="btn btn-teal btn-sm" onclick="openAddRecord()">
+            <i class="fas fa-plus"></i> Add Record
+          </button>
+          <button onclick="closeMedPanel()" style="background:var(--card);border:1px solid var(--border);color:var(--text2);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center">✕</button>
+        </div>
+      </div>
+      <div class="med-tab-bar">
+        <div class="mht on"  onclick="switchMedTab(this,'treat')">🩺 Treatment</div>
+        <div class="mht" onclick="switchMedTab(this,'vacc')">💉 Vaccination</div>
+        <div class="mht" onclick="switchMedTab(this,'dew')">💊 Deworming</div>
+        <div class="mht" onclick="switchMedTab(this,'hw')">❤️ Heartworm</div>
+        <div class="mht" onclick="switchMedTab(this,'blood')">🩸 Blood Test</div>
+        <div class="mht" onclick="switchMedTab(this,'xray')">🔬 Imaging</div>
+        <div class="mht" onclick="switchMedTab(this,'contra')">🔵 Contraception</div>
+      </div>
+      <div class="med-divider"></div>
+    </div>
+    <div class="med-body">
+      <div id="med-treat" class="med-tab-content on"></div>
+      <div id="med-vacc"  class="med-tab-content"></div>
+      <div id="med-dew"   class="med-tab-content"></div>
+      <div id="med-hw"    class="med-tab-content"></div>
+      <div id="med-blood" class="med-tab-content"></div>
+      <div id="med-xray"  class="med-tab-content"></div>
+      <div id="med-contra"class="med-tab-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD / EDIT PATIENT MODAL ══ -->
+
+<div class="modal-ov" id="patModal">
+  <div class="modal wide">
+    <div class="m-hdr">
+      <h3 id="patModalTitle">Add New Patient</h3>
+      <button class="m-close" onclick="closeModal('patModal')">✕</button>
+    </div>
+    <div class="m-body">
+      <input type="hidden" id="pat-id"/>
+      <p style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:10px">PET INFORMATION</p>
+      <div class="fr3">
+        <div class="form-g"><label>Pet Name *</label><input id="pat-name" placeholder="e.g. Max"/></div>
+        <div class="form-g"><label>Species *</label><select id="pat-species"><option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option></select></div>
+        <div class="form-g"><label>Breed</label><input id="pat-breed" placeholder="e.g. Labrador"/></div>
+      </div>
+      <div class="fr3">
+        <div class="form-g"><label>Sex</label><select id="pat-sex"><option>Male</option><option>Female</option></select></div>
+        <div class="form-g"><label>Date of Birth</label><input type="date" id="pat-dob"/></div>
+        <div class="form-g"><label>Weight (kg)</label><input type="number" id="pat-weight" placeholder="e.g. 5.2" step="0.1"/></div>
+      </div>
+      <div class="fr2">
+        <div class="form-g"><label>Microchip ID</label><input id="pat-chip" placeholder="Chip No. or N/A"/></div>
+        <div class="form-g"><label>Reg No. <span style="color:var(--teal);font-size:9px">(Auto)</span></label><input id="pat-reg" placeholder="Auto-generated" readonly style="opacity:.7;color:var(--teal);font-weight:700"/></div>
+      </div>
+      <p style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin:14px 0 10px">OWNER INFORMATION</p>
+      <div class="fr2">
+        <div class="form-g"><label>Owner Name *</label><input id="pat-owner" placeholder="Full name"/></div>
+        <div class="form-g"><label>Telephone *</label><input id="pat-tel" placeholder="09-..."/></div>
+      </div>
+      <div class="form-g"><label>Address</label><textarea id="pat-addr" placeholder="Full address" style="min-height:55px"></textarea></div>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-red btn-sm" id="patDeleteBtn" style="display:none;margin-right:auto" onclick="deletePatient()"><i class="fas fa-trash"></i> Delete</button>
+      <button class="btn btn-ghost" onclick="closeModal('patModal')">Cancel</button>
+      <button class="btn btn-teal" onclick="savePatient()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD MEDICAL RECORD MODAL ══ -->
+
+<div class="modal-ov" id="recModal">
+  <div class="modal wide">
+    <div class="m-hdr">
+      <h3 id="recModalTitle">Add Record</h3>
+      <button class="m-close" onclick="closeModal('recModal')">✕</button>
+    </div>
+    <div class="m-body">
+      <input type="hidden" id="rec-pet-name"/>
+      <input type="hidden" id="rec-type"/>
+
+```
+  <!-- TREATMENT FORM -->
+  <div id="rf-treat">
+    <div class="fr2">
+      <div class="form-g"><label>Date *</label><input type="date" id="rf-treat-date"/></div>
+      <div class="form-g"><label>Doctor</label><select id="rf-treat-doc"><option>Dr. Kha</option><option>Dr. Skka</option></select></div>
+    </div>
+    <div class="form-g"><label>Diagnosis *</label><textarea id="rf-treat-diag" placeholder="e.g. Bacterial skin infection — ventral abdomen, mild" style="min-height:65px"></textarea></div>
+    <div class="sub-box">
+      <div class="sub-lbl">💉 Injections / Drip</div>
+      <div id="inj-rows"></div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="addInjRow()"><i class="fas fa-plus"></i> Add Drug</button>
+    </div>
+    <div class="sub-box">
+      <div class="sub-lbl">💊 Oral / Topical Medications</div>
+      <div id="med-rows"></div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="addMedRow()"><i class="fas fa-plus"></i> Add Medication</button>
+    </div>
+    <div class="sub-box" style="background:rgba(0,201,167,.06);border-color:rgba(0,201,167,.2)">
+      <div class="sub-lbl" style="color:var(--teal)">🔔 Follow-up Reminder</div>
+      <div class="fr2">
+        <div class="form-g"><label>Follow-up Date</label><input type="date" id="rf-treat-followup"/></div>
+        <div class="form-g"><label>Reason</label><input id="rf-treat-fnote" placeholder="e.g. Recheck skin"/></div>
+      </div>
+    </div>
+    <div class="form-g"><label>Additional Notes</label><textarea id="rf-treat-note" placeholder="Prognosis, owner instructions..." style="min-height:55px"></textarea></div>
+  </div>
+
+  <!-- VACCINATION FORM -->
+  <div id="rf-vacc" style="display:none">
+    <div class="fr2">
+      <div class="form-g"><label>Date *</label><input type="date" id="rf-vacc-date"/></div>
+      <div class="form-g"><label>Doctor</label><select id="rf-vacc-doc"><option>Dr. Kha</option><option>Dr. Skka</option></select></div>
+    </div>
+    <div class="fr2">
+      <div class="form-g"><label>Vaccine *</label><select id="rf-vacc-name"><option>Rabies</option><option>DHPP (5-in-1)</option><option>FVRCP</option><option>Bordetella</option><option>Leptospira</option><option>FeLV</option><option>Other</option></select></div>
+      <div class="form-g"><label>Batch No.</label><input id="rf-vacc-batch" placeholder="e.g. RV-2025-089"/></div>
+    </div>
+    <div class="fr2">
+      <div class="form-g"><label>Next Due Date</label><input type="date" id="rf-vacc-next"/></div>
+      <div class="form-g"><label>Route</label><select id="rf-vacc-route"><option>SC</option><option>IM</option><option>IN</option></select></div>
+    </div>
+  </div>
+
+  <!-- DEWORMING FORM -->
+  <div id="rf-dew" style="display:none">
+    <div class="fr2">
+      <div class="form-g"><label>Date *</label><input type="date" id="rf-dew-date"/></div>
+      <div class="form-g"><label>Doctor</label><select id="rf-dew-doc"><option>Dr. Kha</option><option>Dr. Skka</option></select></div>
+    </div>
+    <div class="fr2">
+      <div class="form-g"><label>Drug *</label><select id="rf-dew-drug"><option>Drontal Plus</option><option>Milbemax</option><option>Panacur</option><option>Pyrantel</option><option>Praziquantel</option><option>Other</option></select></div>
+      <div class="form-g"><label>Dose</label><input id="rf-dew-dose" placeholder="e.g. 1 tablet (10kg)"/></div>
+    </div>
+    <div class="fr2">
+      <div class="form-g"><label>Next Due Date</label><input type="date" id="rf-dew-next"/></div>
+      <div class="form-g"><label>Route</label><select id="rf-dew-route"><option>Oral</option><option>SC injection</option><option>Topical</option></select></div>
+    </div>
+  </div>
+
+  <!-- HEARTWORM FORM -->
+  <div id="rf-hw" style="display:none">
+    <div class="fr2">
+      <div class="form-g"><label>Date *</label><input type="date" id="rf-hw-date"/></div>
+      <div class="form-g"><label>Doctor</label><select id="rf-hw-doc"><option>Dr. Kha</option><option>Dr. Skka</option></select></div>
+    </div>
+    <div class="fr2">
+      <div class="form-g"><label>Product *</label><select id="rf-hw-prod"><option>Heartgard Plus</option><option>Revolution</option><option>Sentinel</option><option>Interceptor Plus</option><option>NexGard Spectra</option><option>Other</option></select></div>
+      <div class="form-g"><label>Next Due Date</label><input type="date" id="rf-hw-next"/></div>
+    </div>
+  </div>
+
+  <!-- BLOOD TEST FORM -->
+  <div id="rf-blood" style="display:none">
+    <div class="fr2">
+      <div class="form-g"><label>Date *</label><input type="date" id="rf-blood-date"/></div>
+      <div class="form-g"><label>Doctor</label><select id="rf-blood-doc"><option>Dr. Kha</option><option>Dr. Skka</option></select></div>
+    </div>
+    <div class="fr2">
+      <div class="form-g"><label>Test Type *</label><select id="rf-blood-type"><option>CBC</option><option>Blood Chemistry Panel</option><option>Heartworm Antigen Test</option><option>FeLV/FIV Test</option><option>Thyroid (T4)</option><option>Urinalysis</option><option>Other</option></select></div>
+      <div class="form-g"><label>Lab Ref No.</label><input id="rf-blood-ref" placeholder="e.g. LAB-2026-001"/></div>
+    </div>
+    <div class="form-g"><label>Results / Findings *</label><textarea id="rf-blood-result" placeholder="e.g. WBC 8.5×10³/µL (Normal), RBC 6.2×10⁶/µL..." style="min-height:75px"></textarea></div>
+    <div class="form-g"><label>Interpretation</label><select id="rf-blood-interp"><option>Normal</option><option>Abnormal — Monitor</option><option>Abnormal — Treatment Required</option><option>Inconclusive</option></select></div>
+  </div>
+
+  <!-- IMAGING FORM -->
+  <div id="rf-xray" style="display:none">
+    <div class="fr2">
+      <div class="form-g"><label>Date *</label><input type="date" id="rf-xray-date"/></div>
+      <div class="form-g"><label>Doctor</label><select id="rf-xray-doc"><option>Dr. Kha</option><option>Dr. Skka</option></select></div>
+    </div>
+    <div class="fr2">
+      <div class="form-g"><label>Type *</label><select id="rf-xray-type"><option>X-Ray</option><option>Ultrasound</option><option>CT Scan</option></select></div>
+      <div class="form-g"><label>Body Region</label><input id="rf-xray-region" placeholder="e.g. Thorax, Abdomen"/></div>
+    </div>
+    <div class="form-g"><label>Findings *</label><textarea id="rf-xray-find" placeholder="e.g. No abnormalities detected." style="min-height:75px"></textarea></div>
+  </div>
+
+  <!-- CONTRACEPTION FORM -->
+  <div id="rf-contra" style="display:none">
+    <div class="fr2">
+      <div class="form-g"><label>Date *</label><input type="date" id="rf-contra-date"/></div>
+      <div class="form-g"><label>Doctor</label><select id="rf-contra-doc"><option>Dr. Kha</option><option>Dr. Skka</option></select></div>
+    </div>
+    <div class="fr2">
+      <div class="form-g"><label>Method *</label><select id="rf-contra-method"><option>Spay (OHE)</option><option>Neuter (Castration)</option><option>Megestrol Acetate</option><option>Delmadinone Acetate</option><option>GnRH Implant</option><option>Other</option></select></div>
+      <div class="form-g"><label>Follow-up Date</label><input type="date" id="rf-contra-next"/></div>
+    </div>
+    <div class="form-g"><label>Notes</label><textarea id="rf-contra-note" placeholder="Post-op notes, complications..." style="min-height:55px"></textarea></div>
+  </div>
+</div>
+<div class="m-foot">
+  <button class="btn btn-ghost" onclick="closeModal('recModal')">Cancel</button>
+  <button class="btn btn-teal" onclick="saveRecord()"><i class="fas fa-save"></i> Save Record</button>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══ REMINDER MODAL ══ -->
+
+<div class="modal-ov" id="remModal">
+  <div class="modal" style="max-width:420px">
+    <div class="m-hdr">
+      <h3>🔔 Set Reminder</h3>
+      <button class="m-close" onclick="closeModal('remModal')">✕</button>
+    </div>
+    <div class="m-body">
+      <input type="hidden" id="rem-pat-id"/>
+      <div id="rem-pet-name" style="font-size:15px;font-weight:800;color:var(--teal);margin-bottom:14px"></div>
+      <div class="form-g"><label>Next Visit / Due Date</label><input type="date" id="rem-date" oninput="updateRemPreview()"/></div>
+      <div class="form-g"><label>Reason</label>
+        <select id="rem-reason">
+          <option value="">— Select reason —</option>
+          <option>Vaccination booster due</option>
+          <option>Post-surgery checkup</option>
+          <option>Deworming follow-up</option>
+          <option>Annual health check</option>
+          <option>Blood test follow-up</option>
+          <option>Dental checkup</option>
+          <option>Medication refill</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-g"><label>Custom Note</label><input id="rem-note" placeholder="Optional note"/></div>
+      <div id="rem-preview" style="display:none;background:rgba(0,201,167,.08);border:1px solid rgba(0,201,167,.2);border-radius:9px;padding:11px;font-size:12px;color:var(--teal);margin-top:4px"></div>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-red btn-sm" onclick="clearReminder()" style="margin-right:auto"><i class="fas fa-times"></i> Clear</button>
+      <button class="btn btn-ghost" onclick="closeModal('remModal')">Cancel</button>
+      <button class="btn btn-teal" onclick="saveReminder()"><i class="fas fa-bell"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+
+<div class="toast" id="toast">✅ <span id="toastMsg">Done</span></div>
+
+<!-- Google Identity Services -->
+
+<script src="https://accounts.google.com/gsi/client" async></script>
+
+<script>
+// ══════════════════════════════════════════════════════
+// CONFIG & AUTH
+// ══════════════════════════════════════════════════════
+let CONFIG = {};
+let accessToken = null;
+let tokenExpiry = 0;
+let tokenClient = null;
+
+function loadConfig() {
+  const saved = localStorage.getItem('vetAppConfig');
+  if (saved) {
+    CONFIG = JSON.parse(saved);
+    return !!(CONFIG.clientId && CONFIG.spreadsheetId);
+  }
+  return false;
+}
+
+function saveConfig() {
+  const clientId = document.getElementById('cfgClientId').value.trim();
+  const sheetId  = document.getElementById('cfgSheetId').value.trim();
+  if (!clientId || !sheetId) { showToast('Both fields required!','warn'); return; }
+  CONFIG = { clientId, spreadsheetId: sheetId };
+  localStorage.setItem('vetAppConfig', JSON.stringify(CONFIG));
+  showLogin();
+}
+
+function resetConfig() {
+  localStorage.removeItem('vetAppConfig');
+  location.reload();
+}
+
+function toggleGuide() {
+  const g = document.getElementById('guideBox');
+  const a = document.getElementById('guideArrow');
+  const open = g.style.display !== 'none';
+  g.style.display = open ? 'none' : 'block';
+  a.className = open ? 'fas fa-chevron-down' : 'fas fa-chevron-up';
+}
+
+function showSetup() {
+  document.getElementById('setupScreen').style.display = 'flex';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appMain').style.display = 'none';
+  if (CONFIG.clientId) document.getElementById('cfgClientId').value = CONFIG.clientId;
+  if (CONFIG.spreadsheetId) document.getElementById('cfgSheetId').value = CONFIG.spreadsheetId;
+}
+
+function showLogin() {
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('appMain').style.display = 'none';
+  initTokenClient();
+}
+
+function showApp() {
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appMain').style.display = 'flex';
+  document.getElementById('appMain').style.flexDirection = 'column';
+}
+
+// Init Google token client
+function initTokenClient() {
+  if (!window.google) {
+    setTimeout(initTokenClient, 300);
+    return;
+  }
+  try {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CONFIG.clientId,
+      scope: 'https://www.googleapis.com/auth/spreadsheets',
+      callback: async (resp) => {
+        if (resp.error) {
+          document.getElementById('loginMsg').textContent = 'Error: ' + resp.error;
+          return;
+        }
+        accessToken = resp.access_token;
+        tokenExpiry = Date.now() + (resp.expires_in * 1000) - 60000;
+        document.getElementById('loginMsg').textContent = '✅ Signed in! Loading data...';
+        showApp();
+        await initSheets();
+        await loadAll();
+      }
+    });
+  } catch(e) {
+    document.getElementById('loginMsg').textContent = 'OAuth init failed. Check Client ID.';
+  }
+}
+
+function signIn() {
+  if (!tokenClient) { initTokenClient(); setTimeout(signIn, 500); return; }
+  document.getElementById('loginMsg').textContent = 'Opening Google sign-in...';
+  tokenClient.requestAccessToken({ prompt: '' });
+}
+
+function signOut() {
+  if (accessToken) {
+    google.accounts.oauth2.revoke(accessToken, () => {});
+    accessToken = null;
+  }
+  showLogin();
+}
+
+async function ensureToken() {
+  if (accessToken && Date.now() < tokenExpiry) return true;
+  return new Promise(resolve => {
+    tokenClient.callback = async (resp) => {
+      if (resp.error) { resolve(false); return; }
+      accessToken = resp.access_token;
+      tokenExpiry = Date.now() + (resp.expires_in * 1000) - 60000;
+      resolve(true);
+    };
+    tokenClient.requestAccessToken({ prompt: '' });
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// GOOGLE SHEETS API
+// ══════════════════════════════════════════════════════
+const BASE_URL = 'https://sheets.googleapis.com/v4/spreadsheets';
+
+async function sheetsGet(range) {
+  await ensureToken();
+  const r = await fetch(
+    `${BASE_URL}/${CONFIG.spreadsheetId}/values/${encodeURIComponent(range)}`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  if (!r.ok) throw new Error(`Sheets GET failed: ${r.status}`);
+  const data = await r.json();
+  return data.values || [];
+}
+
+async function sheetsAppend(sheetName, values) {
+  await ensureToken();
+  const r = await fetch(
+    `${BASE_URL}/${CONFIG.spreadsheetId}/values/${encodeURIComponent(sheetName+'!A1')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ values })
+    }
+  );
+  if (!r.ok) throw new Error(`Sheets APPEND failed: ${r.status}`);
+  return await r.json();
+}
+
+async function sheetsUpdate(range, values) {
+  await ensureToken();
+  const r = await fetch(
+    `${BASE_URL}/${CONFIG.spreadsheetId}/values/${encodeURIComponent(range)}?valueInputOption=RAW`,
+    {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ values })
+    }
+  );
+  if (!r.ok) throw new Error(`Sheets UPDATE failed: ${r.status}`);
+  return await r.json();
+}
+
+async function sheetsBatchUpdate(requests) {
+  await ensureToken();
+  const r = await fetch(
+    `${BASE_URL}/${CONFIG.spreadsheetId}:batchUpdate`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requests })
+    }
+  );
+  if (!r.ok) {
+    const txt = await r.text();
+    // 400 = sheet might already exist, ignore
+    if (r.status !== 400) throw new Error(`batchUpdate failed: ${txt}`);
+  }
+  return r.ok ? await r.json() : {};
+}
+
+// Load all rows from a sheet, returns array of objects
+async function loadSheet(sheetName) {
+  const rows = await sheetsGet(`${sheetName}!A:Z`);
+  if (!rows.length) return [];
+  const headers = rows[0];
+  return rows.slice(1)
+    .map((row, i) => {
+      if (!row.length || row.every(c => !c)) return null; // skip blank rows
+      const obj = { _row: i + 2 };
+      headers.forEach((h, j) => obj[h] = (row[j] || ''));
+      return obj;
+    })
+    .filter(Boolean);
+}
+
+// ══════════════════════════════════════════════════════
+// SHEET INITIALIZATION
+// ══════════════════════════════════════════════════════
+const SHEET_HEADERS = {
+  Patients:   ['id','name','species','breed','sex','dob','weight','chip','reg','owner','tel','addr','emoji','nextVisit','nextVisitNote','createdAt'],
+  MedRecords: ['id','petName','type','date','data','doc','createdAt']
+};
+
+async function initSheets() {
+  setSyncStatus('saving', 'Initializing...');
+  try {
+    // Try to create sheets (ignore error if already exist)
+    for (const name of Object.keys(SHEET_HEADERS)) {
+      try {
+        await sheetsBatchUpdate([{ addSheet: { properties: { title: name } } }]);
+      } catch(e) {}
+    }
+    // Write headers if sheets are empty
+    for (const [name, headers] of Object.entries(SHEET_HEADERS)) {
+      const rows = await sheetsGet(`${name}!A1:A1`);
+      if (!rows.length || rows[0][0] !== 'id') {
+        await sheetsUpdate(`${name}!A1`, [headers]);
+      }
+    }
+    setSyncStatus('ok', '✓ Synced');
+  } catch(e) {
+    setSyncStatus('err', '⚠ Error');
+    showToast('Init error: ' + e.message, 'err');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// IN-MEMORY CACHE
+// ══════════════════════════════════════════════════════
+let patients = [];  // from Patients sheet
+let medRecs  = [];  // from MedRecords sheet
+
+async function loadAll() {
+  setSyncStatus('saving', 'Loading...');
+  try {
+    patients = await loadSheet('Patients');
+    medRecs  = await loadSheet('MedRecords');
+    renderPets();
+    updateNotifBadge();
+    setSyncStatus('ok', '✓ Synced');
+    const sub = document.getElementById('topbarSub');
+    if (sub) sub.textContent = patients.length + ' patients';
+  } catch(e) {
+    setSyncStatus('err', '⚠ Error');
+    showToast('Load error: ' + e.message, 'err');
+  }
+}
+
+function setSyncStatus(state, msg) {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  el.className = 'sync-badge sync-' + state;
+  el.innerHTML = state === 'saving' ? `<span class="spinner"></span> ${msg}` : `<span>${msg}</span>`;
+}
+
+// ══════════════════════════════════════════════════════
+// PATIENT CRUD
+// ══════════════════════════════════════════════════════
+const SP_EMOJI = { Dog:'🐕', Cat:'🐈', Bird:'🐦', Rabbit:'🐇', Other:'🐾' };
+
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+
+function genReg() {
+  const yr = new Date().getFullYear();
+  const n  = String(patients.length + 1).padStart(3, '0');
+  return `PW-${yr}-${n}`;
+}
+
+function openAddPatient() {
+  document.getElementById('patModalTitle').textContent = 'Add New Patient';
+  document.getElementById('pat-id').value = '';
+  document.getElementById('patDeleteBtn').style.display = 'none';
+  ['pat-name','pat-breed','pat-chip','pat-owner','pat-tel','pat-addr'].forEach(id => {
+    const e = document.getElementById(id); if(e) e.value = '';
+  });
+  document.getElementById('pat-dob').value = '';
+  document.getElementById('pat-weight').value = '';
+  document.getElementById('pat-reg').value = genReg();
+  openModal('patModal');
+}
+
+function openEditPatient(id) {
+  const p = patients.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('patModalTitle').textContent = '✏️ Edit Patient';
+  document.getElementById('pat-id').value    = id;
+  document.getElementById('pat-name').value  = p.name;
+  document.getElementById('pat-breed').value = p.breed;
+  document.getElementById('pat-dob').value   = p.dob;
+  document.getElementById('pat-weight').value= p.weight;
+  document.getElementById('pat-chip').value  = p.chip;
+  document.getElementById('pat-reg').value   = p.reg;
+  document.getElementById('pat-owner').value = p.owner;
+  document.getElementById('pat-tel').value   = p.tel;
+  document.getElementById('pat-addr').value  = p.addr;
+  const spSel  = document.getElementById('pat-species');
+  const sexSel = document.getElementById('pat-sex');
+  [...spSel.options].forEach(o  => o.selected = o.value === p.species);
+  [...sexSel.options].forEach(o => o.selected = o.value === p.sex);
+  document.getElementById('patDeleteBtn').style.display = '';
+  openModal('patModal');
+}
+
+async function savePatient() {
+  const name  = document.getElementById('pat-name').value.trim();
+  const owner = document.getElementById('pat-owner').value.trim();
+  const tel   = document.getElementById('pat-tel').value.trim();
+  if (!name)  { showToast('Pet name required!', 'warn'); return; }
+  if (!owner) { showToast('Owner name required!', 'warn'); return; }
+  if (!tel)   { showToast('Telephone required!', 'warn'); return; }
+
+  const species = document.getElementById('pat-species').value;
+  const editId  = document.getElementById('pat-id').value;
+  const now     = new Date().toISOString().split('T')[0];
+
+  const data = {
+    id: editId || genId(),
+    name, species,
+    breed:  document.getElementById('pat-breed').value.trim() || species,
+    sex:    document.getElementById('pat-sex').value,
+    dob:    document.getElementById('pat-dob').value || '',
+    weight: document.getElementById('pat-weight').value || '',
+    chip:   document.getElementById('pat-chip').value.trim() || 'N/A',
+    reg:    document.getElementById('pat-reg').value || genReg(),
+    owner, tel,
+    addr:   document.getElementById('pat-addr').value.trim() || '',
+    emoji:  SP_EMOJI[species] || '🐾',
+    nextVisit: '',
+    nextVisitNote: '',
+    createdAt: now,
+  };
+
+  setSyncStatus('saving', 'Saving...');
+  try {
+    const row = SHEET_HEADERS.Patients.map(h => data[h] || '');
+    if (editId) {
+      const existing = patients.find(p => p.id === editId);
+      if (existing) {
+        // Preserve reminder fields
+        data.nextVisit     = existing.nextVisit || '';
+        data.nextVisitNote = existing.nextVisitNote || '';
+        data.createdAt     = existing.createdAt || now;
+        const newRow = SHEET_HEADERS.Patients.map(h => data[h] || '');
+        await sheetsUpdate(`Patients!A${existing._row}`, [newRow]);
+        patients[patients.indexOf(existing)] = { ...data, _row: existing._row };
+      }
+    } else {
+      await sheetsAppend('Patients', [row]);
+      patients.push({ ...data, _row: patients.length + 2 });
+    }
+    setSyncStatus('ok', '✓ Synced');
+    renderPets();
+    closeModal('patModal');
+    showToast(name + (editId ? ' updated' : ' registered') + ' ✅');
+    document.getElementById('topbarSub').textContent = patients.length + ' patients';
+  } catch(e) {
+    setSyncStatus('err', '⚠ Error');
+    showToast('Save failed: ' + e.message, 'err');
+  }
+}
+
+async function deletePatient() {
+  const id = document.getElementById('pat-id').value;
+  const p  = patients.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm(`Delete ${p.name}? All medical records will also be deleted.`)) return;
+
+  setSyncStatus('saving', 'Deleting...');
+  try {
+    // Clear patient row (fill with empty)
+    const blank = Array(SHEET_HEADERS.Patients.length).fill('');
+    await sheetsUpdate(`Patients!A${p._row}`, [blank]);
+    patients = patients.filter(x => x.id !== id);
+
+    // Also remove med records for this pet (mark as blank)
+    const petRecs = medRecs.filter(r => r.petName === p.name);
+    for (const r of petRecs) {
+      const b = Array(SHEET_HEADERS.MedRecords.length).fill('');
+      await sheetsUpdate(`MedRecords!A${r._row}`, [b]);
+    }
+    medRecs = medRecs.filter(r => r.petName !== p.name);
+
+    setSyncStatus('ok', '✓ Synced');
+    renderPets();
+    closeModal('patModal');
+    showToast(p.name + ' deleted', 'warn');
+    document.getElementById('topbarSub').textContent = patients.length + ' patients';
+  } catch(e) {
+    setSyncStatus('err', '⚠ Error');
+    showToast('Delete failed: ' + e.message, 'err');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// MEDICAL RECORDS CRUD
+// ══════════════════════════════════════════════════════
+let currentMedPetName = '';
+let currentMedTabType = 'treat';
+
+function openMedPanel(petName) {
+  currentMedPetName = petName;
+  const p = patients.find(x => x.name === petName);
+  document.getElementById('medPanelEmoji').textContent = p ? p.emoji : '🐾';
+  document.getElementById('medPanelName').textContent  = petName;
+  document.getElementById('medPanelSub').textContent   = p ? `${p.species} · ${p.breed} · ${p.owner}` : '';
+  document.getElementById('medPanel').style.display    = 'block';
+  // Switch to treat tab
+  document.querySelectorAll('.mht').forEach((t,i) => t.classList.toggle('on', i===0));
+  currentMedTabType = 'treat';
+  renderMedTab('treat');
+}
+
+function closeMedPanel() {
+  document.getElementById('medPanel').style.display = 'none';
+}
+
+function switchMedTab(el, type) {
+  document.querySelectorAll('.mht').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.med-tab-content').forEach(t => t.classList.remove('on'));
+  document.getElementById('med-' + type).classList.add('on');
+  currentMedTabType = type;
+  renderMedTab(type);
+}
+
+const TAB_EMOJI = { treat:'🩺', vacc:'💉', dew:'💊', hw:'❤️', blood:'🩸', xray:'🔬', contra:'🔵' };
+const TAB_LABEL = { treat:'Treatment', vacc:'Vaccination', dew:'Deworming', hw:'Heartworm Prevention', blood:'Blood Test', xray:'Imaging', contra:'Contraception' };
+
+function renderMedTab(type) {
+  const el   = document.getElementById('med-' + type);
+  const recs = medRecs.filter(r => r.petName === currentMedPetName && r.type === type);
+
+  if (!recs.length) {
+    el.innerHTML = `<div class="med-empty">
+      <div class="ei">${TAB_EMOJI[type]}</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:12px">No ${TAB_LABEL[type]} records</div>
+      <button class="btn btn-teal btn-sm" onclick="openAddRecord()"><i class="fas fa-plus"></i> Add First Record</button>
+    </div>`;
+    return;
+  }
+
+  let html = '';
+  if (type === 'treat') {
+    html = recs.map(r => {
+      const d = safeJson(r.data);
+      const inj = (d.injections || []).map(x =>
+        `<span class="tx-pill tx-inj">${x.name} <b>${x.dose}</b> <span style="opacity:.6;font-size:10px">${x.route}</span></span>`
+      ).join('');
+      const med = (d.medications || []).map(x =>
+        `<span class="tx-pill tx-med">${x.name} · <b>${x.freq}</b> · ${x.dur}</span>`
+      ).join('');
+      const fup = d.followup ? `<div class="tx-followup"><span>🔔</span><div>
+        <div style="font-size:10px;font-weight:800;color:#fbbf24">FOLLOW-UP</div>
+        <div style="font-size:13px;font-weight:700;color:var(--teal)">${d.followup}${d.followupNote?' — '+d.followupNote:''}</div>
+      </div></div>` : '';
+      return `<div class="tx-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div class="tx-date-badge">📅 ${r.date} &nbsp;·&nbsp; ${r.doc}</div>
+            <div class="tx-diag">${d.diag || '—'}</div>
+          </div>
+          <button class="icon-btn del" onclick="deleteMedRec('${r.id}','${type}')"><i class="fas fa-trash"></i></button>
+        </div>
+        ${inj ? `<div style="margin-bottom:10px"><div class="tx-sec-lbl" style="color:#a5b4fc">💉 Injections</div>${inj}</div>` : ''}
+        ${med ? `<div style="margin-bottom:10px"><div class="tx-sec-lbl" style="color:var(--teal)">💊 Medications</div>${med}</div>` : ''}
+        ${fup}
+        ${d.note ? `<div class="tx-note">📝 ${d.note}</div>` : ''}
+      </div>`;
+    }).join('');
+
+  } else if (type === 'vacc') {
+    html = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Vaccine</th><th>Batch</th><th>Route</th><th>Next Due</th><th>Doctor</th><th></th></tr></thead><tbody>` +
+      recs.map(r => {
+        const d = safeJson(r.data);
+        const daysLeft = daysUntil(d.next);
+        const col = daysLeft !== null && daysLeft <= 30 ? '#fbbf24' : 'var(--teal)';
+        return `<tr><td>${r.date}</td><td><b>${d.vaccine||'—'}</b></td><td style="font-size:11px">${d.batch||'—'}</td>
+          <td>${d.route||'—'}</td>
+          <td style="color:${col};font-weight:600">${d.next||'—'}</td>
+          <td>${r.doc}</td>
+          <td><button class="icon-btn del" onclick="deleteMedRec('${r.id}','vacc')"><i class="fas fa-trash"></i></button></td>
+        </tr>`;
+      }).join('') + `</tbody></table></div>`;
+
+  } else if (type === 'dew') {
+    html = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Drug</th><th>Dose</th><th>Route</th><th>Next Due</th><th>Doctor</th><th></th></tr></thead><tbody>` +
+      recs.map(r => {
+        const d = safeJson(r.data);
+        const daysLeft = daysUntil(d.next);
+        const col = daysLeft !== null && daysLeft <= 30 ? '#fbbf24' : 'var(--teal)';
+        return `<tr><td>${r.date}</td><td><b>${d.drug||'—'}</b></td><td>${d.dose||'—'}</td>
+          <td>${d.route||'—'}</td>
+          <td style="color:${col};font-weight:600">${d.next||'—'}</td>
+          <td>${r.doc}</td>
+          <td><button class="icon-btn del" onclick="deleteMedRec('${r.id}','dew')"><i class="fas fa-trash"></i></button></td>
+        </tr>`;
+      }).join('') + `</tbody></table></div>`;
+
+  } else if (type === 'hw') {
+    html = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Product</th><th>Next Due</th><th>Doctor</th><th></th></tr></thead><tbody>` +
+      recs.map(r => {
+        const d = safeJson(r.data);
+        const daysLeft = daysUntil(d.next);
+        const col = daysLeft !== null && daysLeft <= 30 ? '#fbbf24' : 'var(--teal)';
+        return `<tr><td>${r.date}</td><td><b>${d.product||'—'}</b></td>
+          <td style="color:${col};font-weight:600">${d.next||'—'}</td>
+          <td>${r.doc}</td>
+          <td><button class="icon-btn del" onclick="deleteMedRec('${r.id}','hw')"><i class="fas fa-trash"></i></button></td>
+        </tr>`;
+      }).join('') + `</tbody></table></div>`;
+
+  } else if (type === 'blood') {
+    html = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Test</th><th>Ref</th><th>Results</th><th>Interp.</th><th>Doctor</th><th></th></tr></thead><tbody>` +
+      recs.map(r => {
+        const d = safeJson(r.data);
+        const cls = d.interp && d.interp.includes('Normal') ? 'b-normal' : 'b-abnormal';
+        return `<tr><td>${r.date}</td><td><b>${d.testType||'—'}</b></td><td style="font-size:11px">${d.ref||'—'}</td>
+          <td style="font-size:11px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.result||'—'}</td>
+          <td><span class="badge ${cls}">${d.interp||'—'}</span></td>
+          <td>${r.doc}</td>
+          <td><button class="icon-btn del" onclick="deleteMedRec('${r.id}','blood')"><i class="fas fa-trash"></i></button></td>
+        </tr>`;
+      }).join('') + `</tbody></table></div>`;
+
+  } else if (type === 'xray') {
+    html = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Type</th><th>Region</th><th>Findings</th><th>Doctor</th><th></th></tr></thead><tbody>` +
+      recs.map(r => {
+        const d = safeJson(r.data);
+        return `<tr><td>${r.date}</td><td><b>${d.imgType||'—'}</b></td><td>${d.region||'—'}</td>
+          <td style="font-size:12px">${d.findings||'—'}</td>
+          <td>${r.doc}</td>
+          <td><button class="icon-btn del" onclick="deleteMedRec('${r.id}','xray')"><i class="fas fa-trash"></i></button></td>
+        </tr>`;
+      }).join('') + `</tbody></table></div>`;
+
+  } else if (type === 'contra') {
+    html = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Method</th><th>Follow-up</th><th>Notes</th><th>Doctor</th><th></th></tr></thead><tbody>` +
+      recs.map(r => {
+        const d = safeJson(r.data);
+        return `<tr><td>${r.date}</td><td><b>${d.method||'—'}</b></td><td>${d.next||'—'}</td>
+          <td style="font-size:12px">${d.note||'—'}</td>
+          <td>${r.doc}</td>
+          <td><button class="icon-btn del" onclick="deleteMedRec('${r.id}','contra')"><i class="fas fa-trash"></i></button></td>
+        </tr>`;
+      }).join('') + `</tbody></table></div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function safeJson(str) {
+  try { return JSON.parse(str); } catch(e) { return {}; }
+}
+
+// ── Dynamic Injection Rows ──
+let injCount = 0, medCount = 0;
+function addInjRow(data) {
+  injCount++;
+  const id  = 'inj' + injCount;
+  const div = document.createElement('div');
+  div.id = id;
+  div.className = 'dyn-row';
+  div.style.gridTemplateColumns = '1fr 75px 65px 28px';
+  div.innerHTML = `
+    <input class="inj-name" placeholder="Drug name" value="${data?.name||''}"/>
+    <input class="inj-dose" placeholder="e.g. 2ml" style="text-align:center" value="${data?.dose||''}"/>
+    <select class="inj-route">
+      <option${data?.route==='IV'?' selected':''}>IV</option>
+      <option${!data||data.route==='SC'?' selected':''}>SC</option>
+      <option${data?.route==='IM'?' selected':''}>IM</option>
+      <option${data?.route==='Drip'?' selected':''}>Drip</option>
+    </select>
+    <button type="button" class="dyn-del" onclick="document.getElementById('${id}').remove()">✕</button>`;
+  document.getElementById('inj-rows').appendChild(div);
+}
+
+function addMedRow(data) {
+  medCount++;
+  const id  = 'med' + medCount;
+  const div = document.createElement('div');
+  div.id = id;
+  div.className = 'dyn-row';
+  div.style.gridTemplateColumns = '1fr 70px 65px 85px 28px';
+  div.innerHTML = `
+    <input class="med-name" placeholder="Drug name" value="${data?.name||''}"/>
+    <select class="med-freq">
+      <option${data?.freq==='SID/OD'?' selected':''}>SID/OD</option>
+      <option${!data||data.freq==='BID'?' selected':''}>BID</option>
+      <option${data?.freq==='TID'?' selected':''}>TID</option>
+      <option${data?.freq==='QID'?' selected':''}>QID</option>
+      <option${data?.freq==='PRN'?' selected':''}>PRN</option>
+    </select>
+    <select class="med-dur">
+      <option${data?.dur==='3 days'?' selected':''}>3 days</option>
+      <option${!data||data.dur==='5 days'?' selected':''}>5 days</option>
+      <option${data?.dur==='7 days'?' selected':''}>7 days</option>
+      <option${data?.dur==='10 days'?' selected':''}>10 days</option>
+      <option${data?.dur==='14 days'?' selected':''}>14 days</option>
+      <option${data?.dur==='30 days'?' selected':''}>30 days</option>
+    </select>
+    <select class="med-route">
+      <option${!data||data.route==='Oral'?' selected':''}>Oral</option>
+      <option${data?.route==='Topical'?' selected':''}>Topical</option>
+      <option${data?.route==='Ointment'?' selected':''}>Ointment</option>
+      <option${data?.route==='Eye drops'?' selected':''}>Eye drops</option>
+      <option${data?.route==='Ear drops'?' selected':''}>Ear drops</option>
+    </select>
+    <button type="button" class="dyn-del" onclick="document.getElementById('${id}').remove()">✕</button>`;
+  document.getElementById('med-rows').appendChild(div);
+}
+
+function collectInjRows() {
+  return [...document.querySelectorAll('#inj-rows .dyn-row')].map(r => ({
+    name:  r.querySelector('.inj-name')?.value.trim(),
+    dose:  r.querySelector('.inj-dose')?.value.trim() || '—',
+    route: r.querySelector('.inj-route')?.value
+  })).filter(x => x.name);
+}
+
+function collectMedRows() {
+  return [...document.querySelectorAll('#med-rows .dyn-row')].map(r => ({
+    name:  r.querySelector('.med-name')?.value.trim(),
+    freq:  r.querySelector('.med-freq')?.value,
+    dur:   r.querySelector('.med-dur')?.value,
+    route: r.querySelector('.med-route')?.value
+  })).filter(x => x.name);
+}
+
+// ── Open Add Record Modal ──
+function openAddRecord() {
+  const type = currentMedTabType;
+  document.getElementById('rec-pet-name').value = currentMedPetName;
+  document.getElementById('rec-type').value = type;
+  document.getElementById('recModalTitle').textContent =
+    `Add ${TAB_LABEL[type]} Record — ${currentMedPetName}`;
+
+  const today = new Date().toISOString().split('T')[0];
+  ['treat','vacc','dew','hw','blood','xray','contra'].forEach(t => {
+    const el = document.getElementById('rf-' + t);
+    if (el) el.style.display = t === type ? '' : 'none';
+    const dateEl = document.getElementById(`rf-${t}-date`);
+    if (dateEl && t === type) dateEl.value = today;
+  });
+
+  // Reset treat fields
+  if (type === 'treat') {
+    injCount = 0; medCount = 0;
+    document.getElementById('inj-rows').innerHTML = '';
+    document.getElementById('med-rows').innerHTML = '';
+    document.getElementById('rf-treat-diag').value = '';
+    document.getElementById('rf-treat-followup').value = '';
+    document.getElementById('rf-treat-fnote').value = '';
+    document.getElementById('rf-treat-note').value = '';
+    addInjRow(); addMedRow();
+  }
+  openModal('recModal');
+}
+
+async function saveRecord() {
+  const petName = document.getElementById('rec-pet-name').value;
+  const type    = document.getElementById('rec-type').value;
+  const now     = new Date().toISOString().split('T')[0];
+
+  let date = '', data = {}, doc = '';
+
+  if (type === 'treat') {
+    date = document.getElementById('rf-treat-date').value;
+    const diag = document.getElementById('rf-treat-diag').value.trim();
+    if (!date || !diag) { showToast('Date and diagnosis required!', 'warn'); return; }
+    doc  = document.getElementById('rf-treat-doc').value;
+    data = {
+      diag,
+      injections:  collectInjRows(),
+      medications: collectMedRows(),
+      followup:    document.getElementById('rf-treat-followup').value,
+      followupNote:document.getElementById('rf-treat-fnote').value.trim(),
+      note:        document.getElementById('rf-treat-note').value.trim(),
+    };
+    // Auto-update reminder on patient
+    if (data.followup) await updatePatientReminder(petName, data.followup, data.followupNote || 'Treatment follow-up');
+
+  } else if (type === 'vacc') {
+    date = document.getElementById('rf-vacc-date').value;
+    if (!date) { showToast('Date required!', 'warn'); return; }
+    doc  = document.getElementById('rf-vacc-doc').value;
+    data = { vaccine: document.getElementById('rf-vacc-name').value, batch: document.getElementById('rf-vacc-batch').value.trim() || '—', next: document.getElementById('rf-vacc-next').value, route: document.getElementById('rf-vacc-route').value };
+
+  } else if (type === 'dew') {
+    date = document.getElementById('rf-dew-date').value;
+    if (!date) { showToast('Date required!', 'warn'); return; }
+    doc  = document.getElementById('rf-dew-doc').value;
+    data = { drug: document.getElementById('rf-dew-drug').value, dose: document.getElementById('rf-dew-dose').value.trim() || '—', next: document.getElementById('rf-dew-next').value, route: document.getElementById('rf-dew-route').value };
+
+  } else if (type === 'hw') {
+    date = document.getElementById('rf-hw-date').value;
+    if (!date) { showToast('Date required!', 'warn'); return; }
+    doc  = document.getElementById('rf-hw-doc').value;
+    data = { product: document.getElementById('rf-hw-prod').value, next: document.getElementById('rf-hw-next').value };
+
+  } else if (type === 'blood') {
+    date = document.getElementById('rf-blood-date').value;
+    const result = document.getElementById('rf-blood-result').value.trim();
+    if (!date || !result) { showToast('Date and results required!', 'warn'); return; }
+    doc  = document.getElementById('rf-blood-doc').value;
+    data = { testType: document.getElementById('rf-blood-type').value, ref: document.getElementById('rf-blood-ref').value.trim() || '—', result, interp: document.getElementById('rf-blood-interp').value };
+
+  } else if (type === 'xray') {
+    date = document.getElementById('rf-xray-date').value;
+    const findings = document.getElementById('rf-xray-find').value.trim();
+    if (!date || !findings) { showToast('Date and findings required!', 'warn'); return; }
+    doc  = document.getElementById('rf-xray-doc').value;
+    data = { imgType: document.getElementById('rf-xray-type').value, region: document.getElementById('rf-xray-region').value.trim() || '—', findings };
+
+  } else if (type === 'contra') {
+    date = document.getElementById('rf-contra-date').value;
+    if (!date) { showToast('Date required!', 'warn'); return; }
+    doc  = document.getElementById('rf-contra-doc').value;
+    data = { method: document.getElementById('rf-contra-method').value, next: document.getElementById('rf-contra-next').value, note: document.getElementById('rf-contra-note').value.trim() };
+  }
+
+  const rec = {
+    id: genId(), petName, type, date,
+    data: JSON.stringify(data),
+    doc, createdAt: now
+  };
+
+  setSyncStatus('saving', 'Saving...');
+  try {
+    const row = SHEET_HEADERS.MedRecords.map(h => rec[h] || '');
+    await sheetsAppend('MedRecords', [row]);
+    rec._row = medRecs.length + 2;
+    medRecs.push(rec);
+    setSyncStatus('ok', '✓ Synced');
+    closeModal('recModal');
+    renderMedTab(type);
+    updateNotifBadge();
+    showToast(`${TAB_LABEL[type]} record saved ✅`);
+  } catch(e) {
+    setSyncStatus('err', '⚠ Error');
+    showToast('Save failed: ' + e.message, 'err');
+  }
+}
+
+async function deleteMedRec(id, type) {
+  const idx = medRecs.findIndex(r => r.id === id);
+  if (idx < 0) return;
+  const r = medRecs[idx];
+  setSyncStatus('saving', 'Deleting...');
+  try {
+    const blank = Array(SHEET_HEADERS.MedRecords.length).fill('');
+    await sheetsUpdate(`MedRecords!A${r._row}`, [blank]);
+    medRecs.splice(idx, 1);
+    setSyncStatus('ok', '✓ Synced');
+    renderMedTab(type);
+    showToast('Record deleted', 'warn');
+  } catch(e) {
+    setSyncStatus('err', '⚠ Error');
+    showToast('Delete failed: ' + e.message, 'err');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// REMINDERS
+// ══════════════════════════════════════════════════════
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const today  = new Date(); today.setHours(0,0,0,0);
+  const target = new Date(dateStr); target.setHours(0,0,0,0);
+  return Math.round((target - today) / 86400000);
+}
+
+async function updatePatientReminder(petName, date, note) {
+  const p = patients.find(x => x.name === petName);
+  if (!p) return;
+  if (p.nextVisit && p.nextVisit <= date) return; // don't overwrite with later date
+  p.nextVisit     = date;
+  p.nextVisitNote = note || '';
+  try {
+    const row = SHEET_HEADERS.Patients.map(h => p[h] || '');
+    await sheetsUpdate(`Patients!A${p._row}`, [row]);
+  } catch(e) {}
+  updateNotifBadge();
+  renderPets();
+}
+
+function openReminder(patId) {
+  const p = patients.find(x => x.id === patId);
+  if (!p) return;
+  document.getElementById('rem-pat-id').value = patId;
+  document.getElementById('rem-pet-name').textContent = p.emoji + ' ' + p.name + ' — ' + p.owner;
+  document.getElementById('rem-date').value   = p.nextVisit || '';
+  document.getElementById('rem-note').value   = p.nextVisitNote || '';
+  const sel = document.getElementById('rem-reason');
+  [...sel.options].forEach(o => o.selected = o.value === (p.nextVisitNote||''));
+  updateRemPreview();
+  openModal('remModal');
+}
+
+function updateRemPreview() {
+  const date = document.getElementById('rem-date').value;
+  const prev = document.getElementById('rem-preview');
+  if (!date) { prev.style.display = 'none'; return; }
+  const days = daysUntil(date);
+  let msg = '';
+  if (days < 0)       msg = `⚠️ Overdue by ${Math.abs(days)} day(s)`;
+  else if (days === 0) msg = `🔴 Due TODAY`;
+  else if (days === 1) msg = `🟡 Due TOMORROW`;
+  else                msg = `📅 ${days} day(s) from today`;
+  const reason = document.getElementById('rem-reason').value;
+  prev.style.display = 'block';
+  prev.textContent   = msg + (reason ? ' — ' + reason : '');
+}
+
+async function saveReminder() {
+  const patId = document.getElementById('rem-pat-id').value;
+  const date  = document.getElementById('rem-date').value;
+  const reason= document.getElementById('rem-reason').value;
+  const note  = document.getElementById('rem-note').value.trim();
+  if (!date) { showToast('Please select a date!', 'warn'); return; }
+
+  const p = patients.find(x => x.id === patId);
+  if (!p) return;
+  p.nextVisit     = date;
+  p.nextVisitNote = note || reason || '';
+
+  setSyncStatus('saving', 'Saving...');
+  try {
+    const row = SHEET_HEADERS.Patients.map(h => p[h] || '');
+    await sheetsUpdate(`Patients!A${p._row}`, [row]);
+    setSyncStatus('ok', '✓ Synced');
+    renderPets();
+    updateNotifBadge();
+    closeModal('remModal');
+    const days = daysUntil(date);
+    const when = days === 0 ? 'TODAY' : days === 1 ? 'TOMORROW' : 'in ' + days + 'd';
+    showToast(`Reminder set for ${p.name} — ${when} 🔔`);
+  } catch(e) {
+    setSyncStatus('err', '⚠ Error');
+    showToast('Save failed: ' + e.message, 'err');
+  }
+}
+
+async function clearReminder() {
+  const patId = document.getElementById('rem-pat-id').value;
+  const p = patients.find(x => x.id === patId);
+  if (!p) return;
+  p.nextVisit = ''; p.nextVisitNote = '';
+  try {
+    const row = SHEET_HEADERS.Patients.map(h => p[h] || '');
+    await sheetsUpdate(`Patients!A${p._row}`, [row]);
+    renderPets(); updateNotifBadge(); closeModal('remModal');
+    showToast('Reminder cleared', 'warn');
+  } catch(e) {}
+}
+
+function updateNotifBadge() {
+  const urgent = patients.filter(p => {
+    const d = daysUntil(p.nextVisit);
+    return d !== null && d <= 1;
+  });
+  document.getElementById('notifDot').style.display = urgent.length ? 'block' : 'none';
+  renderNotifList();
+}
+
+function renderNotifList() {
+  const el = document.getElementById('notifList');
+  if (!el) return;
+  const items = patients
+    .map(p => ({ p, days: daysUntil(p.nextVisit) }))
+    .filter(x => x.days !== null && x.days <= 3)
+    .sort((a,b) => a.days - b.days);
+
+  if (!items.length) {
+    el.innerHTML = `<div style="text-align:center;padding:22px;color:var(--text3);font-size:12px">No upcoming reminders</div>`;
+    return;
+  }
+  el.innerHTML = items.map(({p, days}) => {
+    let color, lbl;
+    if (days < 0)       { color='#f87171'; lbl=`Overdue ${Math.abs(days)}d`; }
+    else if (days === 0){ color='#f87171'; lbl='TODAY'; }
+    else if (days === 1){ color='#fbbf24'; lbl='TOMORROW'; }
+    else                { color='#38bdf8'; lbl='In '+days+'d'; }
+    return `<div class="notif-item" onclick="closeNotif();openReminder('${p.id}')">
+      <div style="font-size:22px">${p.emoji}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700">${p.name} <span style="color:var(--text2);font-size:11px">— ${p.owner}</span></div>
+        <div style="font-size:11px;color:var(--text2);margin-top:1px">${p.nextVisitNote||'Scheduled visit'}</div>
+      </div>
+      <div style="font-size:10px;font-weight:800;color:${color};padding:3px 7px;border-radius:5px;background:rgba(255,255,255,.06);white-space:nowrap">${lbl}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleNotif() {
+  const p = document.getElementById('notifPanel');
+  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+  renderNotifList();
+}
+function closeNotif() { document.getElementById('notifPanel').style.display = 'none'; }
+
+// ══════════════════════════════════════════════════════
+// RENDER PATIENT GRID
+// ══════════════════════════════════════════════════════
+function filterPets() {
+  const q  = (document.getElementById('searchInput')?.value || document.getElementById('searchInputMob')?.value || '').trim().toLowerCase();
+  const sp = document.getElementById('speciesFilter')?.value || '';
+  renderPets(q, sp);
+}
+
+function renderPets(q = '', sp = '') {
+  const grid = document.getElementById('petGrid');
+  if (!grid) return;
+
+  const filtered = patients.filter(p => {
+    const matchQ  = !q || p.name?.toLowerCase().includes(q) || p.owner?.toLowerCase().includes(q) || p.reg?.toLowerCase().includes(q);
+    const matchSp = !sp || p.species === sp;
+    return matchQ && matchSp;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--text3)">
+      <div style="font-size:40px;margin-bottom:12px">${patients.length ? '🔍' : '🐾'}</div>
+      <div style="font-size:14px;font-weight:600">${patients.length ? 'No patients found' : 'No patients yet'}</div>
+      <div style="font-size:12px;margin-top:4px">${patients.length ? 'Try a different search' : 'Click + New Patient to add'}</div>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const days       = daysUntil(p.nextVisit);
+    const isPast     = days !== null && days < 0;
+    const isToday    = days === 0;
+    const isSoon     = days === 1;
+    const isUrgent   = isPast || isToday;
+
+    let visitHtml = '';
+    if (p.nextVisit) {
+      if (isPast)    visitHtml = `<div class="nv-badge nv-past">⚠️ Overdue: ${p.nextVisitNote||'Visit'}</div>`;
+      else if (isToday) visitHtml = `<div class="nv-badge nv-today">🔴 TODAY: ${p.nextVisitNote||'Visit due'}</div>`;
+      else if (isSoon)  visitHtml = `<div class="nv-badge nv-soon">🟡 TOMORROW: ${p.nextVisitNote||'Visit due'}</div>`;
+      else              visitHtml = `<div class="nv-badge nv-ok">📅 ${p.nextVisit}${p.nextVisitNote?' — '+p.nextVisitNote:''}</div>`;
+    }
+
+    const wt = p.weight ? p.weight + ' kg' : '—';
+    const age = p.dob ? calcAge(p.dob) : '—';
+
+    return `<div class="pet-card${isUrgent?' alert':''}">
+      <div class="pc-top">
+        <div class="pc-emo">
+          ${p.emoji||'🐾'}
+          ${isUrgent ? `<div class="bell-dot" style="background:${isPast?'#ef4444':'#fbbf24'}"></div>` : ''}
+        </div>
+        <div class="pc-info">
+          <div class="pname">${p.name}</div>
+          <div class="psp">${p.species} — ${p.breed}</div>
+          <div class="pow">👤 ${p.owner}</div>
+          <div class="preg">${p.reg}</div>
+        </div>
+      </div>
+      ${visitHtml ? `<div class="pc-visit">${visitHtml}</div>` : ''}
+      <div class="pc-meta">
+        <div class="pm-item"><div class="pl">Sex</div><div class="pv">${p.sex||'—'}</div></div>
+        <div class="pm-item"><div class="pl">Weight</div><div class="pv">${wt}</div></div>
+        <div class="pm-item"><div class="pl">Age</div><div class="pv">${age}</div></div>
+        <div class="pm-item"><div class="pl">Tel</div><div class="pv" style="font-size:11px">${p.tel||'—'}</div></div>
+      </div>
+      <div class="pc-foot">
+        <div class="pc-btn tl" onclick="openMedPanel('${p.name.replace(/'/g,"\\'")}')">📋 History</div>
+        <div class="pc-btn" onclick="openEditPatient('${p.id}')">✏️ Edit</div>
+        <div class="pc-btn${isUrgent?' rd':''}" onclick="openReminder('${p.id}')">🔔 Reminder</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function calcAge(dob) {
+  if (!dob || dob === '—') return '—';
+  const d = new Date(dob);
+  if (isNaN(d)) return '—';
+  const today = new Date();
+  let yrs = today.getFullYear() - d.getFullYear();
+  let mos = today.getMonth()    - d.getMonth();
+  if (mos < 0) { yrs--; mos += 12; }
+  if (yrs > 0) return yrs + 'y ' + (mos > 0 ? mos + 'm' : '');
+  return mos + ' mo';
+}
+
+// ══════════════════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════════════════
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg, type = 'ok') {
+  const t   = document.getElementById('toast');
+  const ico = type === 'err' ? '❌' : type === 'warn' ? '⚠️' : '✅';
+  t.innerHTML = `${ico} <span>${msg}</span>`;
+  t.className = `toast show${type==='err'?' err':type==='warn'?' warn':''}`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+async function refreshAll() {
+  const icon = document.getElementById('refreshIcon');
+  if (icon) { icon.style.animation = 'spin .6s linear infinite'; }
+  await loadAll();
+  if (icon) { icon.style.animation = ''; }
+}
+
+// Close panels on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('#notifPanel') && !e.target.closest('.tb-btn')) closeNotif();
+});
+document.querySelectorAll('.modal-ov').forEach(ov =>
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); })
+);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-ov.open').forEach(m => m.classList.remove('open'));
+    closeMedPanel();
+    closeNotif();
+  }
+});
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  if (loadConfig()) {
+    showLogin();
+  } else {
+    showSetup();
+  }
+});
+</script>
+
+</body>
+</html>
